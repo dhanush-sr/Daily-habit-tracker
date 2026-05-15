@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, Plus, Sun, Moon, Zap } from 'lucide-react';
+import { Check, Sun, Moon, Zap } from 'lucide-react';
 import { motion } from 'motion/react';
 import { format, isToday } from 'date-fns';
 import { IconRenderer } from '../IconRenderer';
@@ -18,7 +18,6 @@ interface Props {
   onSetProductivity: (v: number) => void;
   onToggleActivity: (id: string) => void;
   onSetSlider: (id: string, v: number) => void;
-  onManage: () => void;
   onSave: () => void;
 }
 
@@ -26,7 +25,7 @@ export default function TodayView({
   selectedDate, wakeTime, sleepTime, productivity,
   activities, completedIds, sliderValues,
   onSetWake, onSetSleep, onSetProductivity,
-  onToggleActivity, onSetSlider, onManage, onSave,
+  onToggleActivity, onSetSlider, onSave,
 }: Props) {
   const active = activities.filter(a => a.active);
   const checkboxActs = active.filter(a => a.type === 'checkbox');
@@ -172,18 +171,11 @@ export default function TodayView({
         </section>
       )}
 
-      <button onClick={onManage}
-        className="w-full py-3 flex items-center justify-center gap-2 text-[12px] font-bold text-on-surface-variant hover:text-primary transition-colors tracking-widest uppercase">
-        <Plus size={16} /> Manage Activities
+      {/* Save — inline in scroll, no overlap */}
+      <button onClick={onSave}
+        className="w-full bg-primary text-on-primary py-5 rounded-2xl font-semibold text-lg shadow-2xl active:scale-[0.98] transition-all h-16 flex items-center justify-center mt-2">
+        Save Day
       </button>
-
-      {/* Save */}
-      <div className="fixed bottom-28 left-0 right-0 px-6 flex justify-center pointer-events-none z-40">
-        <button onClick={onSave}
-          className="w-full max-w-sm bg-primary text-on-primary py-5 rounded-full font-semibold text-lg shadow-2xl active:scale-[0.98] transition-all pointer-events-auto h-16 flex items-center justify-center">
-          Save Day
-        </button>
-      </div>
     </motion.div>
   );
 }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { ChevronLeft, GripVertical, Archive, Plus, UserPlus, Users, CheckSquare, SlidersHorizontal } from 'lucide-react';
+import { GripVertical, Archive, Plus, UserPlus, Users, CheckSquare, SlidersHorizontal } from 'lucide-react';
 import { IconRenderer } from '../IconRenderer';
 import { ICON_OPTIONS } from '../types';
 import type { Activity, ActivityType, User } from '../types';
@@ -12,10 +12,9 @@ interface Props {
   onUpdateActivities: (activities: Activity[]) => void;
   onCreateUser: (name: string) => void;
   onSwitchUser: (id: string) => void;
-  onBack: () => void;
 }
 
-export default function ManageView({ activities, users, currentUserId, onUpdateActivities, onCreateUser, onSwitchUser, onBack }: Props) {
+export default function ManageView({ activities, users, currentUserId, onUpdateActivities, onCreateUser, onSwitchUser }: Props) {
   const [showAdd, setShowAdd] = useState(false);
   const [newName, setNewName] = useState('');
   const [newIcon, setNewIcon] = useState('Dumbbell');
@@ -54,12 +53,6 @@ export default function ManageView({ activities, users, currentUserId, onUpdateA
 
   return (
     <motion.div key="manage" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.2 }} className="space-y-6">
-      <section>
-        <div className="flex items-center gap-2 mb-2">
-          <button onClick={onBack} className="text-on-surface-variant hover:text-primary p-1"><ChevronLeft size={24} /></button>
-          <h2 className="text-3xl font-semibold text-primary tracking-tight">Settings</h2>
-        </div>
-      </section>
 
       {/* Profiles */}
       <section className="bg-surface rounded-2xl p-5 border border-white/5 space-y-4">

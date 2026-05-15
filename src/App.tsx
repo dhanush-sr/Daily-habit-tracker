@@ -150,23 +150,20 @@ export default function App() {
   // --- No user yet ---
   if (!currentUserId) return <ProfileSetup onCreateUser={handleCreateUser} />;
 
-  const viewTitle = activeView === 'today' ? 'Tracker' : activeView === 'history' ? 'History' : activeView === 'insights' ? 'Insights' : activeView === 'leaderboard' ? 'Leaderboard' : 'Tracker';
+  const viewTitle = activeView === 'today' ? 'Tracker' : activeView === 'history' ? 'History' : activeView === 'insights' ? 'Insights' : activeView === 'leaderboard' ? 'Leaderboard' : activeView === 'manage' ? 'Settings' : 'Tracker';
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center">
-      <header className="w-full max-w-lg sticky top-0 z-50 bg-background/80 backdrop-blur-xl px-6 py-4 flex items-center justify-between safe-top">
+      <header className="w-full max-w-lg sticky top-0 z-50 bg-background/80 backdrop-blur-xl px-6 pt-[max(16px,env(safe-area-inset-top))] pb-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-primary/10 border border-white/5 flex items-center justify-center">
-            <span className="text-sm font-bold text-primary">{users.find(u => u.id === currentUserId)?.name[0]?.toUpperCase() || 'Z'}</span>
+            <span className="text-sm font-bold text-primary">{users.find(u => u.id === currentUserId)?.name[0]?.toUpperCase() || 'D'}</span>
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-primary">{viewTitle}</h1>
         </div>
-        <button onClick={() => setActiveView('manage')} className="p-2 hover:bg-surface-container rounded-full transition-colors active:scale-95">
-          <Settings size={20} className="text-on-surface-variant" />
-        </button>
       </header>
 
-      <main className="w-full max-w-lg px-6 pt-2 pb-32 overflow-x-hidden">
+      <main className="w-full max-w-lg px-6 pt-2 pb-[calc(100px+env(safe-area-inset-bottom,0px))] overflow-x-hidden">
         <AnimatePresence mode="wait">
           {activeView === 'today' && (
             <TodayView
@@ -176,7 +173,7 @@ export default function App() {
               onSetWake={setWakeTime} onSetSleep={setSleepTime}
               onSetProductivity={setProductivity} onToggleActivity={toggleActivity}
               onSetSlider={handleSetSlider}
-              onManage={() => setActiveView('manage')} onSave={handleSaveDay}
+              onSave={handleSaveDay}
             />
           )}
           {activeView === 'history' && (
@@ -191,7 +188,7 @@ export default function App() {
           {activeView === 'manage' && (
             <ManageView activities={activities} users={users} currentUserId={currentUserId}
               onUpdateActivities={handleUpdateActivities} onCreateUser={handleCreateUser}
-              onSwitchUser={handleSwitchUser} onBack={() => setActiveView('today')} />
+              onSwitchUser={handleSwitchUser} />
           )}
         </AnimatePresence>
       </main>
@@ -200,18 +197,21 @@ export default function App() {
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-emerald-500/90 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-2xl backdrop-blur-md">✓ Day saved</div>
       )}
 
-      <nav className="fixed bottom-8 left-1/2 -translate-x-1/2 w-[calc(100%-48px)] max-w-sm z-50 flex justify-around items-center py-2 px-4 bg-surface/80 backdrop-blur-2xl border border-white/10 rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.5)] safe-bottom">
-        {([
-          { view: 'today' as View, Icon: CalendarIcon },
-          { view: 'history' as View, Icon: HistoryIcon },
-          { view: 'insights' as View, Icon: BarChart3 },
-          { view: 'leaderboard' as View, Icon: Trophy },
-        ]).map(({ view, Icon }) => (
-          <button key={view} onClick={() => { setActiveView(view); if (view === 'today') setSelectedDate(new Date()); }}
-            className={`p-3 rounded-full transition-all duration-300 active:scale-90 ${activeView === view ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-primary'}`}>
-            <Icon size={20} />
-          </button>
-        ))}
+      <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        <div className="w-[calc(100%-48px)] max-w-sm flex justify-around items-center py-2 px-4 mb-2 bg-surface/80 backdrop-blur-2xl border border-white/10 rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+          {([
+            { view: 'today' as View, Icon: CalendarIcon },
+            { view: 'history' as View, Icon: HistoryIcon },
+            { view: 'insights' as View, Icon: BarChart3 },
+            { view: 'leaderboard' as View, Icon: Trophy },
+            { view: 'manage' as View, Icon: Settings },
+          ]).map(({ view, Icon }) => (
+            <button key={view} onClick={() => { setActiveView(view); if (view === 'today') setSelectedDate(new Date()); }}
+              className={`p-3 rounded-full transition-all duration-300 active:scale-90 ${activeView === view ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-primary'}`}>
+              <Icon size={20} />
+            </button>
+          ))}
+        </div>
       </nav>
     </div>
   );
