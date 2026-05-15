@@ -150,7 +150,7 @@ export default function App() {
   // --- No user yet ---
   if (!currentUserId) return <ProfileSetup onCreateUser={handleCreateUser} />;
 
-  const viewTitle = activeView === 'today' ? 'Zenith' : activeView === 'history' ? 'History' : activeView === 'insights' ? 'Insights' : activeView === 'leaderboard' ? 'Leaderboard' : 'Zenith';
+  const viewTitle = activeView === 'today' ? 'Tracker' : activeView === 'history' ? 'History' : activeView === 'insights' ? 'Insights' : activeView === 'leaderboard' ? 'Leaderboard' : 'Tracker';
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center">

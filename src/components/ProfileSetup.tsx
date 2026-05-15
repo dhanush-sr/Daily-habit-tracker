@@ -16,7 +16,7 @@ export default function ProfileSetup({ onCreateUser }: Props) {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6">
       <div className="w-full max-w-sm space-y-8 text-center">
         <div>
-          <h1 className="text-4xl font-bold text-primary tracking-tight mb-2">Zenith</h1>
+          <h1 className="text-4xl font-bold text-primary tracking-tight mb-2">Daily Activity Tracker</h1>
           <p className="text-sm text-on-surface-variant">Premium productivity tracking</p>
         </div>
 

@@ -1,4 +1,4 @@
-# Zenith
+# Daily Activity Tracker
 
 A premium, dark-themed daily productivity tracker built as a mobile-first PWA. Designed for personal use and small friend groups — no backend, no accounts, no cloud. Everything runs locally in your browser.
 
