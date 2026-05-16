@@ -7,6 +7,7 @@ create table if not exists profiles (
   name text not null,
   avatar_url text,
   goals text[] default '{}',
+  targets jsonb default '{}',
   created_at timestamp with time zone default now()
 );
 

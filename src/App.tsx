@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Settings, Calendar as CalendarIcon, History as HistoryIcon, BarChart3, Trophy } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { format } from 'date-fns';
@@ -7,9 +7,10 @@ import {
   getProfile, createProfile, seedDefaultActivities,
   fetchActivities, insertActivity, updateActivityCloud,
   fetchLogs, upsertLog, fetchAllProfiles, fetchAllLogs, signOut,
+  updateTargets,
 } from './lib/database';
 import { calculateDayPoints, buildCloudLeaderboard } from './points';
-import type { View, UserProfile, Activity, DailyLog, LeaderboardEntry } from './types';
+import type { View, UserProfile, UserTargets, Activity, DailyLog, LeaderboardEntry } from './types';
 
 import AuthScreen from './components/AuthScreen';
 import OnboardingGoals from './components/OnboardingGoals';
@@ -194,6 +195,17 @@ export default function App() {
     setAuthState('unauthenticated');
   }, []);
 
+  // Debounced target save
+  const targetTimer = useRef<ReturnType<typeof setTimeout>>();
+  const handleUpdateTargets = useCallback((t: UserTargets) => {
+    if (!profile) return;
+    setProfile({ ...profile, targets: t });
+    clearTimeout(targetTimer.current);
+    targetTimer.current = setTimeout(() => {
+      updateTargets(profile.id, t).catch(() => {});
+    }, 800);
+  }, [profile]);
+
   // ── Render ──
   if (authState === 'loading') {
     return (
@@ -242,14 +254,17 @@ export default function App() {
             <HistoryView logs={logs} activities={activities} selectedDate={selectedDate} onSelectDate={handleSelectDate} />
           )}
           {activeView === 'insights' && (
-            <InsightsView logs={logs} activities={activities} goals={profile?.goals ?? []} />
+            <InsightsView logs={logs} activities={activities} goals={profile?.goals ?? []} targets={profile?.targets ?? {}} />
           )}
           {activeView === 'leaderboard' && (
             <LeaderboardView entries={leaderboard} currentUserId={profile?.id ?? ''} />
           )}
           {activeView === 'manage' && (
             <ManageView activities={activities} currentUserId={profile?.id ?? ''}
-              onUpdateActivities={handleUpdateActivities} onSignOut={handleSignOut} />
+              targets={profile?.targets ?? {}}
+              onUpdateActivities={handleUpdateActivities}
+              onUpdateTargets={handleUpdateTargets}
+              onSignOut={handleSignOut} />
           )}
         </AnimatePresence>
       </main>

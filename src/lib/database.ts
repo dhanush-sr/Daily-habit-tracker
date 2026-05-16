@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import type { UserProfile, Activity, DailyLog } from '../types';
+import type { UserProfile, UserTargets, Activity, DailyLog } from '../types';
 
 // ── Auth ──────────────────────────────────────────────
 export async function signInWithGoogle() {
@@ -32,8 +32,13 @@ export async function fetchAllProfiles(): Promise<UserProfile[]> {
   return (data ?? []).map(mapProfile);
 }
 
+export async function updateTargets(userId: string, targets: UserTargets) {
+  const { error } = await supabase.from('profiles').update({ targets }).eq('id', userId);
+  if (error) throw error;
+}
+
 function mapProfile(r: any): UserProfile {
-  return { id: r.id, name: r.name, avatarUrl: r.avatar_url, goals: r.goals ?? [], createdAt: r.created_at };
+  return { id: r.id, name: r.name, avatarUrl: r.avatar_url, goals: r.goals ?? [], targets: r.targets ?? {}, createdAt: r.created_at };
 }
 
 // ── Activities ────────────────────────────────────────

@@ -1,8 +1,16 @@
+export type UserTargets = {
+  preferredWakeTime?: string;  // HH:mm
+  preferredSleepTime?: string; // HH:mm
+  targetProductivity?: number; // 0-10
+  targetCompletionRate?: number; // 0-100
+};
+
 export type UserProfile = {
   id: string;
   name: string;
   avatarUrl?: string;
   goals: string[];
+  targets: UserTargets;
   createdAt: string;
 };
 

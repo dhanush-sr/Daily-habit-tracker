@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { GripVertical, Archive, Plus, CheckSquare, SlidersHorizontal, LogOut } from 'lucide-react';
+import { GripVertical, Archive, Plus, CheckSquare, SlidersHorizontal, LogOut, Target } from 'lucide-react';
 import { IconRenderer } from '../IconRenderer';
 import { ICON_OPTIONS } from '../types';
-import type { Activity, ActivityType } from '../types';
+import type { Activity, ActivityType, UserTargets } from '../types';
 
 interface Props {
   activities: Activity[];
   currentUserId: string;
+  targets: UserTargets;
   onUpdateActivities: (activities: Activity[]) => void;
+  onUpdateTargets: (t: UserTargets) => void;
   onSignOut: () => void;
 }
 
-export default function ManageView({ activities, currentUserId, onUpdateActivities, onSignOut }: Props) {
+export default function ManageView({ activities, currentUserId, targets, onUpdateActivities, onUpdateTargets, onSignOut }: Props) {
   const [showAdd, setShowAdd] = useState(false);
   const [newName, setNewName] = useState('');
   const [newIcon, setNewIcon] = useState('Dumbbell');
@@ -128,6 +130,40 @@ export default function ManageView({ activities, currentUserId, onUpdateActiviti
           ))}
         </section>
       )}
+
+      {/* Daily Targets */}
+      <section className="bg-surface rounded-2xl p-5 border border-white/5 space-y-4">
+        <div className="flex items-center gap-2">
+          <Target size={16} className="text-on-surface-variant" />
+          <h3 className="text-[12px] font-bold text-on-surface-variant uppercase tracking-widest">Daily Targets</h3>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <p className="text-[10px] font-bold text-on-surface-variant uppercase mb-2">Preferred Wake</p>
+            <input type="time" value={targets.preferredWakeTime ?? ''}
+              onChange={e => onUpdateTargets({ ...targets, preferredWakeTime: e.target.value || undefined })}
+              className="w-full bg-surface-container-low p-3 rounded-xl text-primary border border-white/5 outline-none" style={{ colorScheme: 'dark' }} />
+          </div>
+          <div>
+            <p className="text-[10px] font-bold text-on-surface-variant uppercase mb-2">Preferred Sleep</p>
+            <input type="time" value={targets.preferredSleepTime ?? ''}
+              onChange={e => onUpdateTargets({ ...targets, preferredSleepTime: e.target.value || undefined })}
+              className="w-full bg-surface-container-low p-3 rounded-xl text-primary border border-white/5 outline-none" style={{ colorScheme: 'dark' }} />
+          </div>
+          <div>
+            <p className="text-[10px] font-bold text-on-surface-variant uppercase mb-2">Target Productivity</p>
+            <input type="number" min={0} max={10} step={0.5} value={targets.targetProductivity ?? ''}
+              onChange={e => onUpdateTargets({ ...targets, targetProductivity: e.target.value ? Number(e.target.value) : undefined })}
+              placeholder="e.g. 7" className="w-full bg-surface-container-low p-3 rounded-xl text-primary border border-white/5 outline-none text-center placeholder:text-on-surface-variant/30" />
+          </div>
+          <div>
+            <p className="text-[10px] font-bold text-on-surface-variant uppercase mb-2">Target Completion %</p>
+            <input type="number" min={0} max={100} step={5} value={targets.targetCompletionRate ?? ''}
+              onChange={e => onUpdateTargets({ ...targets, targetCompletionRate: e.target.value ? Number(e.target.value) : undefined })}
+              placeholder="e.g. 80" className="w-full bg-surface-container-low p-3 rounded-xl text-primary border border-white/5 outline-none text-center placeholder:text-on-surface-variant/30" />
+          </div>
+        </div>
+      </section>
 
       {/* Sign Out */}
       <button onClick={onSignOut}
