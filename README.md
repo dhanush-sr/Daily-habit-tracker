@@ -1,124 +1,144 @@
 # Daily Activity Tracker
 
-A premium, dark-themed daily productivity tracker built as a mobile-first PWA. Designed for personal use and small friend groups — no backend, no accounts, no cloud. Everything runs locally in your browser.
+A premium, dark-themed daily productivity tracker built as a mobile-first PWA with real cloud sync. Designed for personal use and small friend groups.
 
 ## Features
 
-### Daily Logging
-- **Schedule Tracking** — Log your wake time and sleep time each day with native time pickers
-- **Productivity Slider** — Rate your daily productivity on a 0–10 scale
-- **Habit Checkboxes** — Track daily habits like Gym, Reading, Walk
-- **Custom Slider Activities** — Add numeric-scale activities (e.g. Hydration 0–8, Focus 0–10)
-- **Save Day** — One tap to persist everything
+### ☁️ Cloud Sync (Supabase)
+- **Google Sign In** — persistent accounts across devices
+- **Real-time sync** — activities, logs, and leaderboard stored in PostgreSQL
+- **Offline-first** — optimistic local updates, background cloud writes
+- **Row Level Security** — users can only modify their own data
 
-### Calendar & History
-- **Heatmap Calendar** — GitHub-style completion heatmap across months
-- **Day Selection** — Tap any past day to view or edit its log (missed-day recovery)
-- **Streak Tracking** — Consecutive days with at least one activity completed
+### 🎯 Goal-Based Onboarding
+- Select personal goals on first sign-in (Fitness, Sleep, Productivity, Focus, etc.)
+- Goals tailor the insights engine to show relevant analytics
+- Beautiful multi-step onboarding flow
 
-### Analytics & Insights
-- **Wake-up Trends** — 14-day area chart of wake times
-- **Productivity Trends** — Line chart tracking productivity over time
-- **Computed Insights** — Auto-generated observations like "Productivity 25% higher on >75% completion days" or "Wake schedule is irregular (±45 min variance)"
-- **Weekly Averages** — Average wake time, sleep time, productivity, and consistency %
+### 📋 Daily Logging
+- **Schedule Tracking** — log wake time and sleep time daily
+- **Productivity Slider** — rate daily productivity 0–10
+- **Checkbox Habits** — binary habits (Gym, Reading, Walk)
+- **Slider Activities** — numeric-scale activities with custom min/max
+- **Save Day** — one tap to persist locally + sync to cloud
 
-### Leaderboard
-- **Multi-profile Support** — Create local profiles for friends
-- **Real Rankings** — Weekly/monthly/total points, streak, completion rate, avg productivity
-- **All from real data** — No mocks, no fakes, no random values
+### 📊 Analytics & Insights
+- **Wake-up Trends** — 14-day area chart
+- **Productivity Trends** — line chart tracking over time
+- **Goal-aware Insights** — insights tailored to selected goals
+- **Weekly Averages** — wake time, sleep time, productivity, consistency
 
-### Points System
+### 🏆 Real Leaderboard
+- **Cloud-synced rankings** — all users compete on real data
+- **Weekly/monthly/total points** — sortable rankings
+- **Google profile avatars** — show real profile pictures
+- **Streak & completion %** — visible in rankings
+
+### 📅 Calendar Heatmap
+- GitHub-style completion heatmap
+- Tap any past day to view or edit its log
+- Streak tracking with visual feedback
+
+## Points System
+
 | Action | Points |
 |--------|--------|
 | Checkbox completed | +10 |
 | Slider activity | (value/max) × 20 |
-| 100% checkbox completion | +75 bonus |
+| 100% completion | +75 bonus |
 | 75%+ completion | +40 bonus |
 | 50%+ completion | +20 bonus |
 | Productivity ≥ 8 | +20 |
-| Sleep consistency (within 1hr of 7-day avg) | +25 |
-| 7-day streak milestone | +50 |
+| Sleep consistency | +25 |
+| 7-day streak | +50 |
+| **Daily cap** | **300** |
 
 ## Tech Stack
 
-- **React 18** + **TypeScript**
-- **Vite** — Fast dev server and build
-- **Tailwind CSS** — Utility-first styling with custom dark theme
-- **Framer Motion** — Smooth page transitions
-- **Recharts** — Data visualization (area/line charts)
-- **date-fns** — Date utilities
-- **Lucide React** — Icon set
-- **localStorage** — All data persisted locally, zero backend
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 18 + TypeScript |
+| Bundler | Vite |
+| Styling | Tailwind CSS 4 |
+| Animations | Framer Motion |
+| Charts | Recharts |
+| Backend | Supabase (Auth + PostgreSQL + RLS) |
+| Auth | Google OAuth via Supabase |
+| Storage | Supabase PostgreSQL (cloud) |
+| Icons | Lucide React |
+| Dates | date-fns |
 
 ## Architecture
 
 ```
 src/
-├── App.tsx              # Root: state management, routing, day loading/saving
-├── types.ts             # User, Activity, DailyLog, LeaderboardEntry
-├── storage.ts           # localStorage CRUD (users, activities, logs)
-├── points.ts            # Scoring engine, streaks, completion rates, leaderboard
-├── IconRenderer.tsx     # Dynamic icon component
-├── index.css            # Tailwind + custom design tokens
+├── App.tsx                  # Auth flow + state management + routing
+├── types.ts                 # UserProfile, Activity, DailyLog, goals
+├── points.ts                # Scoring engine + cloud leaderboard builder
+├── IconRenderer.tsx          # Dynamic icon component
+├── index.css                # Tailwind + dark design tokens
+├── vite-env.d.ts            # Vite env types
+├── lib/
+│   ├── supabase.ts          # Supabase client singleton
+│   └── database.ts          # Cloud CRUD (auth, profiles, activities, logs)
 └── components/
-    ├── TodayView.tsx    # Daily logging: schedule, productivity, habits, sliders
-    ├── HistoryView.tsx  # Calendar heatmap with day selection
-    ├── InsightsView.tsx # Analytics charts + computed insights
-    ├── LeaderboardView.tsx # Ranked user comparison
-    ├── ManageView.tsx   # Settings: profiles + activity CRUD (checkbox/slider)
-    └── ProfileSetup.tsx # First-time profile creation
+    ├── AuthScreen.tsx        # Google Sign In
+    ├── OnboardingGoals.tsx   # Goal selection + profile creation
+    ├── TodayView.tsx         # Daily tracking (schedule, habits, sliders)
+    ├── HistoryView.tsx       # Calendar heatmap
+    ├── InsightsView.tsx      # Goal-aware analytics + charts
+    ├── LeaderboardView.tsx   # Cloud leaderboard with avatars
+    └── ManageView.tsx        # Activity CRUD + sign out
 ```
 
-### Data Model
+## Setup
 
-```typescript
-// Daily metrics are top-level fields, not activities
-type DailyLog = {
-  id: string
-  userId: string
-  date: string           // YYYY-MM-DD
-  wakeTime?: string      // HH:mm
-  sleepTime?: string     // HH:mm
-  productivity?: number  // 0-10
-  completedActivities: string[]          // checkbox activity IDs
-  sliderValues: Record<string, number>   // slider activity ID → value
-  pointsEarned: number
-}
+### 1. Supabase Project
 
-// Activities are user-created trackables
-type Activity = {
-  id: string
-  userId: string
-  name: string
-  icon: string
-  type: 'checkbox' | 'slider'
-  active: boolean
-  sliderMin?: number
-  sliderMax?: number
-}
+Create a project at [supabase.com](https://supabase.com), then run the schema:
+
+```sql
+-- Copy contents of supabase/schema.sql into SQL Editor
 ```
 
-## Getting Started
+### 2. Enable Google Auth
+
+In Supabase Dashboard → Authentication → Providers → Google:
+- Add your Google OAuth Client ID and Secret
+- Set redirect URL to your app domain
+
+### 3. Environment Variables
 
 ```bash
-# Install dependencies
-npm install
-
-# Start dev server
-npm run dev
-
-# Build for production
-npm run build
+cp .env.example .env
+# Fill in your Supabase URL and anon key
 ```
 
-The app runs at `http://localhost:3000` by default.
+### 4. Run
+
+```bash
+npm install
+npm run dev
+```
+
+The app runs at `http://localhost:3000`.
+
+## Database Schema
+
+```
+profiles (id, name, avatar_url, goals[], created_at)
+activities (id, user_id, name, icon, type, active, slider_min, slider_max, created_at)
+daily_logs (id, user_id, date, wake_time, sleep_time, productivity, completed_activities[], slider_values, points_earned, completed_count, total_activities, created_at)
+```
+
+All tables use Row Level Security — users can only write their own data, leaderboard reads are public.
 
 ## Design
 
-- **Mobile-first** — Optimized for iPhone PWA (viewport-fit=cover, safe areas)
-- **Dark premium aesthetic** — Custom color tokens, subtle borders, glassmorphic nav
-- **Touch-optimized** — 60px minimum touch targets, large time inputs, smooth sliders
-- **Minimal animations** — Fast page transitions via Framer Motion, no unnecessary motion
+- **Mobile-first PWA** — optimized for iPhone standalone mode
+- **Dark premium aesthetic** — custom color tokens, glassmorphic nav
+- **Touch-optimized** — 60px touch targets, native time pickers
+- **5-tab navigation** — Today, History, Insights, Leaderboard, Settings
 
 ## License
 

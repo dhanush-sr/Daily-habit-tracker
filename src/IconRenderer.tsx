@@ -10,7 +10,6 @@ import {
   GraduationCap, Bike, Coffee, Salad, Pill,
   Sun, Moon, Zap, Target, Clock, HelpCircle
 } from 'lucide-react';
-import type { IconName } from './types';
 
 const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   Dumbbell, BookOpen, Footprints, Code, Brain,

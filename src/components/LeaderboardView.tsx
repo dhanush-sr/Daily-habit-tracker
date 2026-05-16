@@ -49,14 +49,18 @@ export default function LeaderboardView({ entries, currentUserId }: Props) {
             return (
               <div key={entry.userId} className={`flex flex-col items-center ${isFirst ? 'order-2' : rank === 1 ? 'order-1' : 'order-3'}`}>
                 <div
-                  className={`rounded-full bg-surface-container border-2 flex items-center justify-center mb-2 ${
+                  className={`rounded-full border-2 flex items-center justify-center mb-2 overflow-hidden ${
                     isFirst ? 'border-amber-400' : rank === 1 ? 'border-gray-400' : 'border-amber-700'
                   }`}
                   style={{ width: isFirst ? 64 : 52, height: isFirst ? 64 : 52 }}
                 >
-                  <span className={`text-lg font-bold ${isFirst ? 'text-amber-400' : 'text-on-surface-variant'}`}>
-                    {getInitials(entry.name)}
-                  </span>
+                  {entry.avatarUrl ? (
+                    <img src={entry.avatarUrl} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <span className={`text-lg font-bold ${isFirst ? 'text-amber-400' : 'text-on-surface-variant'}`}>
+                      {getInitials(entry.name)}
+                    </span>
+                  )}
                 </div>
                 <span className="text-sm font-semibold text-primary">{isMe ? 'You' : entry.name}</span>
                 <span className="text-[11px] text-on-surface-variant font-medium">{entry.weeklyPoints} pts</span>
@@ -76,8 +80,12 @@ export default function LeaderboardView({ entries, currentUserId }: Props) {
           return (
             <div key={entry.userId} className={`flex items-center gap-4 p-4 rounded-2xl border transition-colors ${isMe ? 'bg-primary/5 border-primary/20' : 'bg-surface border-white/5'}`}>
               <span className={`text-lg font-bold w-8 text-center ${getRankColor(i)}`}>{i + 1}</span>
-              <div className="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
-                <span className="text-sm font-bold text-primary">{getInitials(entry.name)}</span>
+              <div className="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center shrink-0 overflow-hidden">
+                {entry.avatarUrl ? (
+                  <img src={entry.avatarUrl} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-sm font-bold text-primary">{getInitials(entry.name)}</span>
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">

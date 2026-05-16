@@ -28,7 +28,7 @@ export default function HistoryView({ logs, activities, selectedDate, onSelectDa
   const startDow = (getDay(monthStart) + 6) % 7;
   const today = new Date();
 
-  const streak = calculateStreak(logs, activities);
+  const streak = calculateStreak(logs);
   const weekAgo = new Date(today); weekAgo.setDate(weekAgo.getDate() - 7);
   const weeklyLogs = logs.filter(l => new Date(l.date) >= weekAgo);
   const active = activities.filter(a => a.active);

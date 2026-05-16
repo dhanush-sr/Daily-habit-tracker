@@ -4,9 +4,9 @@ import { Sun, TrendingUp, Moon, Target } from 'lucide-react';
 import { AreaChart, Area, LineChart, Line, ResponsiveContainer } from 'recharts';
 import type { DailyLog, Activity } from '../types';
 
-interface Props { logs: DailyLog[]; activities: Activity[]; }
+interface Props { logs: DailyLog[]; activities: Activity[]; goals?: string[]; }
 
-export default function InsightsView({ logs, activities }: Props) {
+export default function InsightsView({ logs, activities, goals = [] }: Props) {
   const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return (h||0) * 60 + (m||0); };
   const fmtTime = (mins: number) => `${Math.floor(mins / 60)}:${Math.round(mins % 60).toString().padStart(2, '0')}`;
 
@@ -29,7 +29,6 @@ export default function InsightsView({ logs, activities }: Props) {
   const avgProd = recent7.length > 0 ? (recent7.reduce((s, l) => s + (l.productivity ?? 0), 0) / recent7.length).toFixed(1) : '—';
   const consistency = recent7.length > 0 ? Math.round(recent7.filter(l => l.completedActivities.length > 0).length / recent7.length * 100) : 0;
 
-  // Real insights
   const insights = useMemo(() => {
     const msgs: { title: string; detail: string }[] = [];
     if (recent7.length < 2) { msgs.push({ title: 'Log more days to unlock insights', detail: 'At least 2 days of data needed' }); return msgs; }
@@ -64,9 +63,33 @@ export default function InsightsView({ logs, activities }: Props) {
       if (Math.abs(diff) > 0.5) msgs.push({ title: diff > 0 ? `Productivity trending up by ${diff.toFixed(1)}` : `Productivity trending down by ${Math.abs(diff).toFixed(1)}`, detail: 'Comparing first and second half of week' });
     }
 
+    // Goal-based insights
+    if (goals.includes('sleep') && logsWithWake.length >= 3 && logsWithSleep.length >= 3) {
+      const sorted14 = [...logs].sort((a, b) => a.date.localeCompare(b.date)).slice(-14);
+      const first7 = sorted14.slice(0, 7).filter(l => l.wakeTime);
+      const last7 = sorted14.slice(-7).filter(l => l.wakeTime);
+      if (first7.length >= 2 && last7.length >= 2) {
+        const avgFirst = first7.reduce((s, l) => s + toMin(l.wakeTime!), 0) / first7.length;
+        const avgLast = last7.reduce((s, l) => s + toMin(l.wakeTime!), 0) / last7.length;
+        const diff = Math.round(avgFirst - avgLast);
+        if (diff > 10) msgs.push({ title: `🌙 Wake time ${diff} min earlier than last week`, detail: 'Better Sleep goal' });
+      }
+    }
+    if (goals.includes('fitness')) {
+      const gymAct = activities.find(a => a.name.toLowerCase() === 'gym' && a.active);
+      if (gymAct) {
+        const gymDays = recent7.filter(l => l.completedActivities.includes(gymAct.id)).length;
+        msgs.push({ title: `💪 Gym completed ${gymDays}/${recent7.length} days this week`, detail: 'Fitness goal' });
+      }
+    }
+    if (goals.includes('consistency')) {
+      const activeDays = recent7.filter(l => l.completedActivities.length > 0).length;
+      msgs.push({ title: `🔥 Active ${activeDays}/${recent7.length} days this week`, detail: 'Consistency goal' });
+    }
+
     if (msgs.length === 0) msgs.push({ title: 'Keep logging to reveal patterns', detail: 'More data = better insights' });
     return msgs;
-  }, [recent7, active, avgWake, logsWithWake]);
+  }, [recent7, active, avgWake, logsWithWake, logsWithSleep, goals, activities, logs]);
 
   const hasData = logs.length > 0;
 
